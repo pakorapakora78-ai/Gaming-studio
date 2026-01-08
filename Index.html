@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Gaming Studio - All Fonts</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Luckiest+Guy&family=Orbitron:wght@900&family=Press+Start+2P&family=Nosifer&family=Creepster&family=Stalinist+One&family=Black+Ops+One&family=Faster+One&family=Titan+One&family=Bebas+Neue&family=Special+Elite&family=Pirata+One&family=Wallpoet&family=Rubik+Glitch&family=Eater&family=Goldman&family=Shojumaru&family=MedievalSharp&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Segoe UI', sans-serif; display: flex; flex-direction: column; align-items: center; background: #0a0a0c; color: #fff; padding: 15px; margin: 0; }
+  .wrapper { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; width: 100%; max-width: 1400px; padding-top: 10px; }
+  #sidebar { background: #16161e; padding: 20px; border-radius: 12px; width: 360px; border: 1px solid #333; height: fit-content; }
+  canvas { border: 3px solid #00d4ff; border-radius: 8px; max-width: 100%; height: auto; background: #000; box-shadow: 0 0 30px rgba(0,212,255,0.2); }
+  .group { margin-bottom: 12px; }
+  label { display: block; font-size: 10px; text-transform: uppercase; color: #00d4ff; margin-bottom: 5px; font-weight: bold; letter-spacing: 1px; }
+  input, select, button { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #222; background: #1f1f27; color: white; }
+  select { border-left: 5px solid #00d4ff; cursor: pointer; }
+  button { background: #00d4ff; color: #000; border: none; font-weight: bold; cursor: pointer; font-size: 16px; margin-top: 10px; transition: 0.3s; }
+  button:hover { background: #00ffff; box-shadow: 0 0 20px #00d4ff; }
+  .row { display: flex; gap: 10px; }
+</style>
+</head>
+<body>
+
+<h2 style="color: #00d4ff; text-shadow: 0 0 10px #00d4ff;">GAMING THUMBNAIL STUDIO</h2>
+
+<div class="wrapper">
+  <div id="sidebar">
+    <div class="group">
+      <label>1. Upload Screenshot</label>
+      <input type="file" id="imageLoader" accept="image/*">
+    </div>
+
+    <div class="group">
+      <label>2. Heading Text</label>
+      <input type="text" id="textInput" value="LEVEL FAILED!" placeholder="Enter text...">
+    </div>
+
+    <div class="group">
+      <label>3. Game Style / Fonts</label>
+      <select id="fontFamily">
+        <optgroup label="🔫 SHOOTING & FPS">
+          <option value="'Black Ops One'">COD / Army (Military)</option>
+          <option value="'Stalinist One'">Heavy Action (Warzone)</option>
+          <option value="Orbitron">Futuristic (Halo/Valorant)</option>
+          <option value="'Bebas Neue'">Modern FPS (Clean)</option>
+        </optgroup>
+        <optgroup label="💀 HORROR & SURVIVAL">
+          <option value="Nosifer">Dripping Blood (Slasher)</option>
+          <option value="Eater">Monster (Dead Space)</option>
+          <option value="Creepster">Zombies (Resident Evil)</option>
+          <option value="'Rubik Glitch'">Psychological / Glitch</option>
+        </optgroup>
+        <optgroup label="⛓️ PRISON & OPEN WORLD">
+          <option value="'Special Elite'">Prison Break (Typewriter)</option>
+          <option value="'Wallpoet'">Street Gang / GTA Style</option>
+          <option value="Bangers">Open World Action</option>
+        </optgroup>
+        <optgroup label="🏎️ SIMULATION & RACING">
+          <option value="'Faster One'">Extreme Speed</option>
+          <option value="Goldman">Supercar / Forza</option>
+          <option value="'Squada One'">Sports Simulation</option>
+        </optgroup>
+        <optgroup label="⚔️ MEDIEVAL & CHALLENGE">
+          <option value="MedievalSharp">RPG / Fantasy</option>
+          <option value="Shojumaru">Samurai / Ninja</option>
+          <option value="'Pirata One'">Pirates / Sea of Thieves</option>
+        </optgroup>
+        <optgroup label="🧩 RETRO & KIDS">
+          <option value="'Press Start 2P'">Minecraft / Pixel Art</option>
+          <option value="'Luckiest Guy'">Fortnite / Fall Guys</option>
+        </optgroup>
+      </select>
+    </div>
+
+    <div class="group">
+      <label>4. Size & Position</label>
+      <input type="range" id="fontSize" min="40" max="450" value="180">
+      <input type="range" id="yPos" min="0" max="720" value="500">
+    </div>
+
+    <div class="group">
+      <label>5. Color & Background</label>
+      <div class="row">
+        <input type="color" id="textColor" value="#ffffff">
+        <input type="range" id="brightness" min="10" max="150" value="85">
+      </div>
+    </div>
+
+    <button id="downloadBtn">EXPORT HD THUMBNAIL</button>
+  </div>
+
+  <canvas id="canvas"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const imageLoader = document.getElementById('imageLoader');
+const textInput = document.getElementById('textInput');
+const fontSize = document.getElementById('fontSize');
+const fontFamily = document.getElementById('fontFamily');
+const yPos = document.getElementById('yPos');
+const textColor = document.getElementById('textColor');
+const brightness = document.getElementById('brightness');
+const downloadBtn = document.getElementById('downloadBtn');
+
+let img = new Image();
+canvas.width = 1280; 
+canvas.height = 720;
+
+async function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  // 1. Background Image with Brightness
+  ctx.filter = `brightness(${brightness.value}%)`;
+  if (img.src) {
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  } else {
+    ctx.fillStyle = "#111";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+  ctx.filter = 'none';
+
+  // 2. Cinematic Vignette (Shadow Corners)
+  let grad = ctx.createRadialGradient(canvas.width/2, canvas.height/2, 100, canvas.width/2, canvas.height/2, 800);
+  grad.addColorStop(0, 'transparent');
+  grad.addColorStop(1, 'rgba(0,0,0,0.8)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // 3. Text Setup
+  const size = fontSize.value;
+  const font = fontFamily.value;
+  const color = textColor.value;
+  
+  await document.fonts.load(`${size}px ${font}`);
+  ctx.font = `${size}px ${font}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  // 4. Heavy Gaming Outline
+  ctx.shadowColor = "rgba(0,0,0,0.8)";
+  ctx.shadowBlur = 20;
+  ctx.strokeStyle = "black";
+  ctx.lineWidth = size / 6;
+  ctx.lineJoin = "round";
+  ctx.strokeText(textInput.value.toUpperCase(), canvas.width/2, yPos.value);
+
+  // 5. Glow & Fill
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 15;
+  ctx.fillStyle = color;
+  ctx.fillText(textInput.value.toUpperCase(), canvas.width/2, yPos.value);
+}
+
+[textInput, fontSize, fontFamily, yPos, textColor, brightness].forEach(el => el.addEventListener('input', draw));
+
+imageLoader.addEventListener('change', (e) => {
+  const reader = new FileReader();
+  reader.onload = (f) => {
+    img.onload = () => draw();
+    img.src = f.target.result;
+  };
+  reader.readAsDataURL(e.target.files[0]);
+});
+
+downloadBtn.addEventListener('click', () => {
+  const link = document.createElement('a');
+  link.download = 'gaming-hd-thumbnail.jpg';
+  link.href = canvas.toDataURL('image/jpeg', 0.9); // Quality set for < 2MB
+  link.click();
+});
+
+draw();
+</script>
+
+</body>
+</html>
